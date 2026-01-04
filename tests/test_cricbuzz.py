@@ -1,6 +1,9 @@
+import time
+
 import pytest
 from playwright.sync_api import sync_playwright, expect
 
+from pages.ipl_actions_page import IPLActionsPage
 from pages.matches_page import MatchesPage
 
 
@@ -54,5 +57,14 @@ def test_cricBuzz():
 
 def test_quick_access(page):
     matches_page = MatchesPage(page)
+    ipl_auctions_page = IPLActionsPage(page)
     matches_page.click_on_quick_access()
-    expect(matches_page.get_page_text().to_contain_text("IPL Auction 2026"))
+    time.sleep(5)
+    page.wait_for_load_state("load")
+    page.wait_for_load_state("domcontentloaded")
+    page.wait_for_load_state("networkidle")
+    #expect(matches_page.get_page_text()).to_contain_text("IPL Auction 2026")
+    assert matches_page.get_page_text() == "IPL Auction 2026"
+    ipl_auctions_page.select_tournament("WPL")
+    ipl_auctions_page.click_on_ad()
+    time.sleep(10)
